@@ -1,4 +1,4 @@
-"""Annotation panel — one-click polygon/line drawing via a native Streamlit component."""
+"""Annotation panel — polygon/line drawing tool (BatoDrishti UI)."""
 
 import base64
 import os
@@ -15,19 +15,25 @@ from config.constants import DIRECTIONS, DIR_COLORS, CANVAS_HEIGHT
 from visualization.annotate import annotate_frame
 from video import live_stream as ls
 
-# ── Design tokens (Art Deco Luxury Palette) ───────
+# ── BatoDrishti design tokens ──────────────────────────────────────────────────
 C = {
-    "bg":        "#0A0A0A", # Obsidian Black
-    "surface":   "#141414", # Rich Charcoal
-    "border":    "rgba(212, 175, 55, 0.3)", # Faint Gold
-    "border-h":  "#D4AF37", # Solid Gold
-    "text":      "#F2F0E4", # Champagne Cream
-    "text-dim":  "#888888", # Pewter
-    "text-faint":"#5C5C5C", # Darker Pewter
-    "gold":      "#D4AF37", # Metallic Gold
+    "bg":          "#121212",
+    "surface":     "#1E1E1E",
+    "surface-2":   "#252525",
+    "border":      "rgba(255,255,255,0.08)",
+    "border-h":    "rgba(255,255,255,0.18)",
+    "text":        "#F0F0F0",
+    "text-dim":    "#A0A0A0",
+    "text-faint":  "#606060",
+    "primary":     "#EAEAEA",
+    "emerald":     "#10B981",
+    "amber":       "#F59E0B",
+    "ruby":        "#E55B4D",
+    "blue":        "#3B82F6",
+    # keep gold as draw accent for the canvas tool
+    "gold":        "#F59E0B",
 }
-F_DISPLAY = "'Marcellus', serif"
-F_BODY = "'Josefin Sans', sans-serif"
+F = "'Inter', -apple-system, BlinkMacSystemFont, sans-serif"
 
 
 def _invalidate_control_room() -> None:
@@ -53,7 +59,7 @@ def draw_shape_tool(
         width=width,
         height=height,
         mode=mode,
-        accent=C["gold"], # Override standard accent with Gatsby Gold
+        accent=C["gold"],  # amber used as canvas draw accent
         key=key,
         default=None,
     )
@@ -69,10 +75,15 @@ def _frame_to_b64(frame: np.ndarray, disp_w: int, disp_h: int) -> str:
 
 def _section_label(text: str) -> None:
     st.markdown(
-        f'<div style="display:flex;align-items:center;gap:10px;margin:24px 0 12px;border-bottom:1px solid {C["border"]};padding-bottom:6px;">'
-        f'<span style="width:6px;height:6px;transform:rotate(45deg);background:{C["gold"]};"></span>'
-        f'<span style="font-family:{F_DISPLAY};font-size:14px;font-weight:400;letter-spacing:0.15em;'
-        f'text-transform:uppercase;color:{C["gold"]};">{text}</span></div>',
+        f'<div style="display:flex;align-items:center;gap:10px;'
+        f'margin:22px 0 10px;padding-bottom:6px;'
+        f'border-bottom:1px solid {C["border"]};">'
+        f'  <div style="width:3px;height:14px;border-radius:2px;'
+        f'  background:{C["blue"]};flex:none;"></div>'
+        f'  <span style="font-family:{F};font-size:11px;font-weight:600;'
+        f'  letter-spacing:0.07em;text-transform:uppercase;color:{C["text-dim"]};">'
+        f'  {text}</span>'
+        f'</div>',
         unsafe_allow_html=True,
     )
 
@@ -80,7 +91,7 @@ def _section_label(text: str) -> None:
 # ── Vertex editor (adjust saved shapes) ───────────────────────────────────────
 def vertex_editor(direction: str, idx: int, shape: Dict[str, Any]) -> None:
     pts = shape["points"]
-    with st.expander(f"Edit Vertices — {shape['label'].upper()} I.{idx + 1}", expanded=False):
+    with st.expander(f"Edit Vertices — {shape['label'].upper()} #{idx + 1}", expanded=False):
         new_pts: List[Tuple[float, float]] = []
         for i in range(0, len(pts), 4):
             cols = st.columns(4)
@@ -99,12 +110,12 @@ def vertex_editor(direction: str, idx: int, shape: Dict[str, Any]) -> None:
 
         b1, b2 = st.columns(2)
         with b1:
-            if st.button("◆ APPLY ALTERATIONS", key=f"applyv_{direction}_{idx}",
+            if st.button("✓ Apply Changes", key=f"applyv_{direction}_{idx}",
                          use_container_width=True):
                 st.session_state.config[direction]["shapes"][idx]["points"] = new_pts
                 st.rerun()
         with b2:
-            if st.button("◇ PURGE SHAPE", key=f"delv_{direction}_{idx}",
+            if st.button("✕ Delete Shape", key=f"delv_{direction}_{idx}",
                          use_container_width=True):
                 st.session_state.config[direction]["shapes"].pop(idx)
                 st.rerun()
@@ -114,28 +125,36 @@ def vertex_editor(direction: str, idx: int, shape: Dict[str, Any]) -> None:
 def annotation_panel(direction: str) -> None:
     cfg = st.session_state.config[direction]
 
-    # ── Art Deco Header ───────────────────────────────────────────────────
+    # ── Header ────────────────────────────────────────────────────────────
     st.markdown(
         f'''
-        <div style="padding:18px 24px;margin-bottom:20px;
-                    background:{C["surface"]};border:1px solid {C["border-h"]};
-                    border-radius:0px;position:relative;">
-          <div style="position:absolute;top:4px;left:4px;width:8px;height:8px;border-top:1px solid {C["gold"]};border-left:1px solid {C["gold"]};"></div>
-          <div style="position:absolute;bottom:4px;right:4px;width:8px;height:8px;border-bottom:1px solid {C["gold"]};border-right:1px solid {C["gold"]};"></div>
-          <div style="font-family:{F_DISPLAY};font-size:22px;font-weight:400;letter-spacing:0.2em;
-                      color:{C["text"]};">{direction.upper()} <span style="color:{C["gold"]};
-                      font-size:16px;letter-spacing:0.1em;">SECTOR</span></div>
-          <div style="font-family:{F_BODY};font-size:11px;color:{C["text-dim"]};margin-top:6px;text-transform:uppercase;letter-spacing:0.1em;">
-            Upload blueprint media, sketch vectors, and commit.
+        <div style="padding:16px 20px;margin-bottom:18px;
+                    background:{C["surface"]};
+                    border:1px solid {C["border"]};
+                    border-radius:8px;">
+          <div style="display:flex;align-items:center;gap:12px;">
+            <div style="width:32px;height:32px;border-radius:6px;
+                        background:{C["blue"]}18;border:1px solid {C["blue"]}40;
+                        display:flex;align-items:center;justify-content:center;
+                        font-size:14px;flex:none;">📐</div>
+            <div>
+              <div style="font-family:{F};font-size:16px;font-weight:700;
+                          letter-spacing:-0.01em;color:{C["text"]};">
+                {direction.upper()} Sector
+              </div>
+              <div style="font-family:{F};font-size:11px;color:{C["text-dim"]};margin-top:2px;">
+                Upload media, sketch vectors, and commit shapes.
+              </div>
+            </div>
           </div>
         </div>
         ''',
         unsafe_allow_html=True,
     )
 
-    # ── Upload (re-decode only when the file actually changes) ─────────────
+    # ── Upload ─────────────────────────────────────────────────────────────
     uploaded = st.file_uploader(
-        f"Transmit visual data — {direction.title()}",
+        f"Upload media — {direction.title()}",
         type=["jpg", "jpeg", "png", "mp4", "mov", "avi"],
         key=f"upload_{direction}",
     )
@@ -165,26 +184,26 @@ def annotation_panel(direction: str) -> None:
                     cfg["media_bytes"] = uploaded.getbuffer()
 
             if decoded is None:
-                st.error("Could not decipher media payload.")
+                st.error("Could not decode media file.")
                 cfg["frame"] = None
             else:
                 cfg["frame"] = decoded
                 _invalidate_control_room()
 
-    # ── Always read the persisted frame and guard before use ───────────────
+    # ── Guard: no frame yet ─────────────────────────────────────────────────
     frame = cfg.get("frame")
     if frame is None:
-        st.info("Awaiting optical input to commence mapping.")
+        st.info("Awaiting media upload to begin annotation.")
         return
 
-    # ── Compute display scale ─────────────────────
+    # ── Compute display scale ──────────────────────────────────────────────
     h, w = frame.shape[:2]
     scale = CANVAS_HEIGHT / h
     cfg["scale"] = scale
     disp_w, disp_h = int(w * scale), CANVAS_HEIGHT
 
-    # ── Tool selection ─────────────────────────────────────────────────────
-    _section_label("DRAFTING IMPLEMENT")
+    # ── Tool selection ──────────────────────────────────────────────────────
+    _section_label("Drawing Tool")
     draw_choice = st.radio(
         "Annotation tool",
         ["Lane (polygon)", "Zebra crossing (polygon)",
@@ -202,28 +221,29 @@ def annotation_panel(direction: str) -> None:
     else:
         shape_label, draw_mode = "count_line", "line"
 
-    # ── Lane properties ────────────────────────────────────────────────────
+    # ── Lane properties ─────────────────────────────────────────────────────
     lane_id = side = travel = None
     is_focus = False
     if shape_label == "lane":
-        _section_label("VECTOR METADATA")
+        _section_label("Lane Metadata")
         c1, c2, c3, c4 = st.columns(4)
         with c1:
             lane_id = st.text_input(
-                "LANE DESIGNATION",
+                "Lane ID",
                 value=f"{direction}_lane_{len([s for s in cfg['shapes'] if s['label']=='lane']) + 1}",
-                key=f"laneid_{direction}")
+                key=f"laneid_{direction}",
+            )
         with c2:
-            side = st.selectbox("CARDINAL SIDE", DIRECTIONS, index=DIRECTIONS.index(direction),
+            side = st.selectbox("Cardinal Side", DIRECTIONS, index=DIRECTIONS.index(direction),
                                 key=f"side_{direction}")
         with c3:
-            travel = st.selectbox("VECTOR FLOW", ["incoming", "outgoing"],
+            travel = st.selectbox("Flow Direction", ["incoming", "outgoing"],
                                   key=f"travel_{direction}")
         with c4:
-            is_focus = st.checkbox("PRIMARY FOCUS", value=True, key=f"focus_{direction}")
+            is_focus = st.checkbox("Primary Focus", value=True, key=f"focus_{direction}")
 
-    # ── The pen-tool canvas (one-click save) ──────────────────────────────
-    _section_label("SCHEMATIC CANVAS")
+    # ── Canvas ──────────────────────────────────────────────────────────────
+    _section_label("Canvas")
     image_b64 = _frame_to_b64(frame, disp_w, disp_h)
     result = draw_shape_tool(
         image_b64=image_b64,
@@ -252,48 +272,62 @@ def annotation_panel(direction: str) -> None:
                         "focus": is_focus,
                     })
                 cfg["shapes"].append(entry)
-                st.success(f"Archived {shape_label} comprising {len(original_pts)} nodes.")
+                st.success(f"Saved {shape_label} with {len(original_pts)} points.")
 
-    # ── Saved shapes + editor ─────────────────────────────────────────────
-    _section_label(f"STORED TOPOLOGY · {len(cfg['shapes'])}")
+    # ── Saved shapes + editor ──────────────────────────────────────────────
+    _section_label(f"Saved Shapes · {len(cfg['shapes'])}")
     if not cfg["shapes"]:
         st.markdown(
-            f'<div style="font-family:{F_DISPLAY};font-size:12px;letter-spacing:0.15em;color:{C["gold"]};'
-            f'padding:20px;text-align:center;background:{C["surface"]};border:1px dashed {C["border-h"]};border-radius:0px;">'
-            f'NO TOPOLOGICAL VECTORS DEFINED</div>',
+            f'<div style="font-family:{F};font-size:12px;color:{C["text-faint"]};'
+            f'padding:20px;text-align:center;background:{C["surface"]};'
+            f'border:1px dashed {C["border-h"]};border-radius:8px;">'
+            f'No shapes defined yet</div>',
             unsafe_allow_html=True,
         )
     else:
         for i, s in enumerate(cfg["shapes"]):
             if s["label"] == "lane":
                 desc = (f"{s.get('id','?')} · {s.get('side','?')}/{s.get('travel','?')}"
-                        f"{'  [FOCAL]' if s.get('focus') else ''}")
+                        f"{'  [Primary]' if s.get('focus') else ''}")
             elif s["label"] == "zebra_crossing":
-                desc = f"ZEBRA CROSSING ({len(s['points'])} NODES)"
+                desc = f"Zebra Crossing ({len(s['points'])} nodes)"
             elif s["label"] == "stop_line":
-                desc = "ARREST LINE"
+                desc = "Stop Line"
             elif s["label"] == "count_line":
-                desc = "ENUMERATION LINE"
+                desc = "Count Line"
             else:
-                desc = s["label"].replace("_", " ").upper()
+                desc = s["label"].replace("_", " ").title()
+
+            label_colors = {
+                "lane": C["blue"],
+                "zebra_crossing": C["amber"],
+                "stop_line": C["ruby"],
+                "count_line": C["emerald"],
+            }
+            lc = label_colors.get(s["label"], C["text-dim"])
+
             st.markdown(
-                f'<div style="display:flex;align-items:center;gap:12px;padding:12px 16px;'
-                f'margin-bottom:6px;background:{C["surface"]};border:1px solid {C["border"]};'
-                f'border-radius:0px;">'
-                f'<span style="font-family:{F_DISPLAY};font-size:14px;color:{C["gold"]};'
-                f'min-width:24px;">I.{i + 1:02d}</span>'
-                f'<span style="width:6px;height:6px;transform:rotate(45deg);background:{C["gold"]};'
-                f'flex:none;"></span>'
-                f'<span style="font-family:{F_BODY};font-size:12px;color:{C["text"]};letter-spacing:0.1em;">{desc}</span>'
+                f'<div style="display:flex;align-items:center;gap:12px;padding:10px 14px;'
+                f'margin-bottom:5px;background:{C["surface"]};'
+                f'border:1px solid {C["border"]};border-radius:6px;'
+                f'border-left:3px solid {lc};">'
+                f'  <span style="font-family:{F};font-size:12px;font-weight:700;'
+                f'  color:{C["text-faint"]};min-width:28px;">#{i + 1:02d}</span>'
+                f'  <div style="width:1px;height:16px;background:{C["border"]};flex:none;"></div>'
+                f'  <span style="font-family:{F};font-size:12px;font-weight:500;'
+                f'  color:{C["text"]};flex:1;">{desc}</span>'
+                f'  <span style="font-family:{F};font-size:10px;font-weight:600;'
+                f'  color:{lc};text-transform:uppercase;letter-spacing:0.05em;">'
+                f'  {s["label"].replace("_", " ")}</span>'
                 f'</div>',
                 unsafe_allow_html=True,
             )
             vertex_editor(direction, i, s)
 
-    # ── Preview overlay ───────────────────────────────────────────────────
+    # ── Preview overlay ────────────────────────────────────────────────────
     if cfg["shapes"]:
-        _section_label("COMPOSITE PREVIEW")
+        _section_label("Overlay Preview")
         preview = annotate_frame(frame, [], cfg["shapes"])
         st.image(cv2.cvtColor(preview, cv2.COLOR_BGR2RGB),
-                 caption=f"{direction.upper()} OVERLAY",
+                 caption=f"{direction.upper()} overlay",
                  width="stretch")

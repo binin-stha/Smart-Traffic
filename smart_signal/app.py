@@ -1,4 +1,4 @@
-"""Smart Signal — entry point (Art Deco shell)."""
+"""Smart Signal — entry point (BatoDrishti operations center shell)."""
 
 import streamlit as st
 
@@ -7,10 +7,17 @@ from theme.styles import THEME_CSS, DASHBOARD_CSS
 from ui.control_room import control_room
 from ui.setup_view import setup_view
 
-C = {"surface": "#141414", "border-h": "#D4AF37", "gold": "#D4AF37",
-     "text-dim": "#888888"}
-F_DISPLAY = "'Marcellus', serif"
-F_BODY = "'Josefin Sans', sans-serif"
+# ── BatoDrishti design tokens ──────────────────────────────────────────────────
+C = {
+    "bg":       "#121212",
+    "surface":  "#1E1E1E",
+    "text":     "#F0F0F0",
+    "text-dim": "#A0A0A0",
+    "primary":  "#EAEAEA",
+    "emerald":  "#10B981",
+    "blue":     "#3B82F6",
+}
+F = "'Inter', -apple-system, BlinkMacSystemFont, sans-serif"
 
 
 def main() -> None:
@@ -23,17 +30,19 @@ def main() -> None:
     st.markdown(DASHBOARD_CSS, unsafe_allow_html=True)
     init_state()
 
-    # Slim brand bar + view switcher
+    # ── Top navigation bar ─────────────────────────────────────────────────
     brand_col, switch_col = st.columns([3, 2])
     with brand_col:
         st.markdown(
             f'<div style="display:flex;align-items:center;gap:14px;padding:10px 4px;">'
-            f'<div style="width:12px;height:12px;transform:rotate(45deg);border:2px solid {C["gold"]};'
-            f'box-shadow:0 0 10px {C["gold"]};flex:none;"></div>'
-            f'<div style="font-family:{F_DISPLAY};font-size:20px;letter-spacing:0.24em;color:{C["gold"]};">'
-            f'SMART SIGNAL</div>'
-            f'<div style="font-family:{F_BODY};font-size:10px;color:{C["text-dim"]};'
-            f'text-transform:uppercase;letter-spacing:0.14em;">Intersection Intelligence</div>'
+            f'<div style="position:relative;flex:none;">'
+            f'  <div style="width:10px;height:10px;border-radius:50%;background:{C["emerald"]};'
+            f'  box-shadow:0 0 8px {C["emerald"]};animation:pulse-dot 2s infinite;"></div>'
+            f'</div>'
+            f'<div style="font-family:{F};font-size:17px;font-weight:700;'
+            f'letter-spacing:-0.02em;color:{C["text"]};">Smart Signal</div>'
+            f'<div style="font-family:{F};font-size:11px;color:{C["text-dim"]};'
+            f'letter-spacing:0.03em;">Intersection Intelligence</div>'
             f'</div>',
             unsafe_allow_html=True,
         )

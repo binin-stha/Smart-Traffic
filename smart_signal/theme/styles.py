@@ -1,17 +1,17 @@
-"""Art Deco (Great Gatsby) design system + control-room component styles."""
+"""BatoDrishti-inspired dark-mode design system for Smart Signal."""
 
 THEME_CSS = """
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@300;400;600&family=Marcellus&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
 
-/* Base — obsidian black & champagne cream */
+/* ── Base Canvas ── */
 .stApp {
-    background-color: #0A0A0A;
+    background-color: #121212;
     background-image:
-        repeating-linear-gradient(45deg, rgba(212,175,55,0.03) 0, rgba(212,175,55,0.03) 1px, transparent 1px, transparent 10px),
-        repeating-linear-gradient(-45deg, rgba(212,175,55,0.03) 0, rgba(212,175,55,0.03) 1px, transparent 1px, transparent 10px);
-    color: #F2F0E4;
-    font-family: 'Josefin Sans', sans-serif;
+        radial-gradient(ellipse at 20% 10%, rgba(59,130,246,0.04) 0%, transparent 50%),
+        radial-gradient(ellipse at 80% 90%, rgba(16,185,129,0.03) 0%, transparent 50%);
+    color: #F0F0F0;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
 header, #MainMenu, footer, [data-testid="stHeader"], [data-testid="stDecoration"] {
@@ -19,140 +19,294 @@ header, #MainMenu, footer, [data-testid="stHeader"], [data-testid="stDecoration"
 }
 .block-container { padding-top: 1.2rem; max-width: 1500px; }
 
-/* Typography */
+/* ── Typography ── */
 h1, h2, h3, h4, h5, h6 {
-    font-family: 'Marcellus', serif !important;
-    color: #D4AF37 !important;
-    text-transform: uppercase !important;
-    letter-spacing: 0.18em !important;
+    font-family: 'Inter', sans-serif !important;
+    color: #F0F0F0 !important;
+    font-weight: 600 !important;
+    letter-spacing: -0.02em !important;
+    text-transform: none !important;
 }
-p, span, div, label { font-family: 'Josefin Sans', sans-serif; color: #F2F0E4; }
+p, span, div, label {
+    font-family: 'Inter', sans-serif;
+    color: #F0F0F0;
+}
 small, [data-testid="stCaptionContainer"] {
-    color: #888888 !important; text-transform: uppercase; letter-spacing: 0.1em;
+    color: #A0A0A0 !important;
+    font-size: 11px;
+    letter-spacing: 0.03em;
 }
 
-/* Inputs — underlined elegance */
-.stTextInput input, .stSelectbox div[data-baseweb="select"], .stNumberInput input {
-    background-color: transparent !important;
-    border: none !important;
-    border-bottom: 2px solid #D4AF37 !important;
-    border-radius: 0px !important;
-    color: #F2F0E4 !important;
-    font-family: 'Josefin Sans', sans-serif !important;
+/* ── Inputs — clean underline ── */
+.stTextInput input,
+.stSelectbox div[data-baseweb="select"],
+.stNumberInput input {
+    background-color: rgba(255,255,255,0.04) !important;
+    border: 1px solid rgba(255,255,255,0.10) !important;
+    border-radius: 6px !important;
+    color: #F0F0F0 !important;
+    font-family: 'Inter', sans-serif !important;
+    font-size: 13px !important;
     box-shadow: none !important;
-    transition: all 0.3s ease;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
-.stTextInput input:focus, .stSelectbox div[data-baseweb="select"]:focus-within {
-    border-bottom: 2px solid #F2E8C4 !important;
-    box-shadow: 0 4px 10px rgba(212,175,55,0.2) !important;
+.stTextInput input:focus,
+.stSelectbox div[data-baseweb="select"]:focus-within {
+    border-color: rgba(255,255,255,0.30) !important;
+    box-shadow: 0 0 0 3px rgba(255,255,255,0.05) !important;
 }
 
-/* Buttons — precision instruments */
+/* ── Buttons ── */
 .stButton > button {
-    background-color: transparent !important;
-    border: 1px solid #D4AF37 !important;
-    color: #D4AF37 !important;
-    border-radius: 0px !important;
-    font-family: 'Marcellus', serif !important;
-    text-transform: uppercase !important;
-    letter-spacing: 0.15em !important;
-    padding: 0.5rem 1.4rem !important;
-    transition: all 0.4s ease;
+    background-color: rgba(255,255,255,0.06) !important;
+    border: 1px solid rgba(255,255,255,0.12) !important;
+    color: #F0F0F0 !important;
+    border-radius: 6px !important;
+    font-family: 'Inter', sans-serif !important;
+    font-size: 13px !important;
+    font-weight: 500 !important;
+    letter-spacing: 0.01em !important;
+    padding: 0.45rem 1.1rem !important;
+    transition: all 0.2s ease;
+    text-transform: none !important;
 }
 .stButton > button:hover {
-    background-color: #D4AF37 !important;
-    color: #0A0A0A !important;
-    box-shadow: 0 0 15px rgba(212,175,55,0.4) !important;
-    transform: translateY(-2px);
+    background-color: rgba(255,255,255,0.10) !important;
+    border-color: rgba(255,255,255,0.22) !important;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3) !important;
+    transform: translateY(-1px);
 }
 .stButton > button[kind="primary"] {
-    background-color: #D4AF37 !important; color: #0A0A0A !important;
+    background-color: rgba(59,130,246,0.15) !important;
+    border: 1px solid rgba(59,130,246,0.40) !important;
+    color: #93C5FD !important;
 }
 .stButton > button[kind="primary"]:hover {
-    background-color: #F2E8C4 !important;
-    box-shadow: 0 0 18px rgba(212,175,55,0.55) !important;
+    background-color: rgba(59,130,246,0.25) !important;
+    border-color: rgba(59,130,246,0.60) !important;
+    box-shadow: 0 0 16px rgba(59,130,246,0.20) !important;
 }
 
-/* Radios (view / mode / dock selectors) */
-[data-testid="stRadio"] label { color: #F2F0E4 !important; }
+/* ── Radio selectors ── */
+[data-testid="stRadio"] label { color: #A0A0A0 !important; font-size: 13px; }
 [data-testid="stRadio"] label[data-checked="true"],
-[data-testid="stRadio"] label:has(input:checked) { color: #D4AF37 !important; }
+[data-testid="stRadio"] label:has(input:checked) { color: #F0F0F0 !important; font-weight: 500; }
 
-/* Bordered containers = deco cards */
+/* ── Bordered containers = elevated cards ── */
 [data-testid="stVerticalBlockBorderWrapper"] {
-    background-color: #141414 !important;
-    border: 1px solid rgba(212,175,55,0.3) !important;
-    border-radius: 0px !important;
-    transition: all 0.4s ease;
+    background-color: #1E1E1E !important;
+    border: 1px solid rgba(255,255,255,0.08) !important;
+    border-radius: 8px !important;
+    transition: all 0.2s ease;
 }
 [data-testid="stVerticalBlockBorderWrapper"]:hover {
-    border: 1px solid rgba(212,175,55,1) !important;
-    box-shadow: 0 10px 30px rgba(0,0,0,0.8), 0 0 15px rgba(212,175,55,0.1);
+    border-color: rgba(255,255,255,0.16) !important;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.4), 0 0 0 1px rgba(255,255,255,0.05);
 }
 
-/* Progress */
+/* ── Progress ── */
 .stProgress > div > div > div {
-    background: linear-gradient(90deg, #D4AF37, #F2E8C4) !important; border-radius: 0;
+    background: linear-gradient(90deg, #3B82F6, #60A5FA) !important;
+    border-radius: 99px;
 }
-.stProgress > div { background: #1A1A1A !important; border-radius: 0; height: 8px; }
+.stProgress > div { background: rgba(255,255,255,0.08) !important; border-radius: 99px; height: 6px; }
 
-/* Dividers — Art Deco double rule */
-hr { border: none !important; border-top: 2px double rgba(212,175,55,0.4) !important; margin: 2rem 0 !important; }
+/* ── Dividers ── */
+hr {
+    border: none !important;
+    border-top: 1px solid rgba(255,255,255,0.08) !important;
+    margin: 1.5rem 0 !important;
+}
 
-/* Checkboxes */
+/* ── Checkboxes ── */
 .stCheckbox span[data-baseweb="checkbox"] div {
-    border-radius: 0px !important; border: 1px solid #D4AF37 !important;
+    border-radius: 4px !important;
+    border: 1px solid rgba(255,255,255,0.20) !important;
     background-color: transparent !important;
 }
 .stCheckbox span[data-baseweb="checkbox"] div[aria-checked="true"] {
-    background-color: #D4AF37 !important;
+    background-color: #3B82F6 !important;
+    border-color: #3B82F6 !important;
 }
 
-/* Scrollbar */
-::-webkit-scrollbar { width: 9px; height: 9px; }
-::-webkit-scrollbar-track { background: #0A0A0A; }
-::-webkit-scrollbar-thumb { background: rgba(212,175,55,0.4); }
-::-webkit-scrollbar-thumb:hover { background: rgba(212,175,55,0.7); }
+/* ── Alerts / info banners ── */
+[data-testid="stAlert"] {
+    border-radius: 8px !important;
+    border: 1px solid rgba(255,255,255,0.08) !important;
+    font-family: 'Inter', sans-serif !important;
+    font-size: 13px !important;
+}
+
+/* ── Scrollbar ── */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: #121212; }
+::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.25); }
 </style>
 """
+
 DASHBOARD_CSS = """
 <style>
-/* ── Control-room component classes (Art Deco) ── */
+/* ── BatoDrishti Control-Room Component Classes ── */
 
-/* decision rail — the one class nothing else defines */
-.ss-rail { height:calc(100vh - 150px); overflow-y:auto; padding-right:4px; }
+/* Decision rail — scrollable right panel */
+.ss-rail {
+    height: calc(100vh - 150px);
+    overflow-y: auto;
+    padding-right: 4px;
+}
 
-/* camera docks (base; live docks add inline overrides) */
-.ss-dock { position:relative; border-radius:0px; overflow:hidden;
-    border:2px solid #D4AF37; background:#000;
-    box-shadow:0 0 14px rgba(212,175,55,0.12); }
-.ss-dock img { width:100%; height:100%; object-fit:cover; display:block; }
-.ss-nofeed { position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
-    color:#D4AF37; font-family:'Marcellus',serif; font-size:13px; letter-spacing:.18em; }
-.ss-osd-top { position:absolute; top:0; left:0; right:0; display:flex; align-items:center; gap:10px;
-    padding:8px 12px; background:linear-gradient(180deg, rgba(10,10,10,.9), rgba(10,10,10,0)); }
-.ss-osd-bot { position:absolute; bottom:0; left:0; right:0; display:flex;
-    justify-content:space-between; align-items:center; padding:8px 12px;
-    background:linear-gradient(0deg, rgba(10,10,10,.9), rgba(10,10,10,0));
-    font-family:'Josefin Sans',sans-serif; font-size:11px; color:#F2F0E4; }
-.ss-dir { font-family:'Marcellus',serif; font-size:13px; letter-spacing:.15em; color:#D4AF37; flex:1; }
-.ss-osd-counts { font-family:'Josefin Sans',sans-serif; font-size:11px; color:#888888; }
+/* Camera dock — base */
+.ss-dock {
+    position: relative;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid rgba(255,255,255,0.10);
+    background: #121212;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+}
+.ss-dock img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
 
-/* decision cards (base; control room refines these further) */
-.ss-card { background:#141414; border:1px solid rgba(212,175,55,0.3); border-radius:0px;
-    padding:16px; margin-bottom:16px; }
-.ss-card-active { border-left:3px solid #D4AF37; }
-.ss-card-title { font-family:'Marcellus',serif; font-size:13px; letter-spacing:.15em;
-    text-transform:uppercase; color:#D4AF37; margin-bottom:10px; }
-.ss-idle { color:#5C5C5C; font-size:12px; font-family:'Josefin Sans',sans-serif;
-    text-align:center; padding:14px 0; letter-spacing:.08em; }
-.ss-chain { font-size:12px; color:#888888; padding:3px 0; }
-.ss-chain-k { color:#5C5C5C; }
-.ss-log { font-size:11px; padding:4px 0; border-bottom:1px solid rgba(212,175,55,0.12); }
-.ss-rules { font-family:'Josefin Sans',sans-serif; font-size:11px; color:#D4AF37; letter-spacing:.06em; }
+/* No-feed overlay */
+.ss-nofeed {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    color: #606060;
+    font-family: 'Inter', sans-serif;
+    font-size: 12px;
+    letter-spacing: 0.04em;
+}
 
-/* tighten the room so it fits the viewport */
-.block-container { padding-top:0.8rem !important; }
-[data-testid="stHorizontalBlock"] { gap:0.6rem !important; }
+/* OSD overlays on camera docks */
+.ss-osd-top {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    background: linear-gradient(180deg, rgba(0,0,0,0.80), rgba(0,0,0,0));
+}
+.ss-osd-bot {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 12px;
+    background: linear-gradient(0deg, rgba(0,0,0,0.80), rgba(0,0,0,0));
+    font-family: 'Inter', sans-serif;
+    font-size: 11px;
+    color: #A0A0A0;
+}
+.ss-dir {
+    font-family: 'Inter', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: #F0F0F0;
+    flex: 1;
+}
+.ss-osd-counts { font-size: 11px; color: #A0A0A0; }
+
+/* ── Decision cards ── */
+.ss-card {
+    background: #1E1E1E;
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 8px;
+    padding: 14px;
+    margin-bottom: 10px;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    position: relative;
+}
+.ss-card:hover {
+    border-color: rgba(255,255,255,0.14);
+    box-shadow: 0 4px 16px rgba(0,0,0,0.3);
+}
+.ss-card-active {
+    border-left: 3px solid #10B981;
+}
+.ss-card-title {
+    font-family: 'Inter', sans-serif;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #A0A0A0;
+    margin-bottom: 10px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+}
+.ss-idle {
+    color: #606060;
+    font-size: 12px;
+    font-family: 'Inter', sans-serif;
+    text-align: center;
+    padding: 14px 0;
+    letter-spacing: 0.03em;
+}
+.ss-chain {
+    font-size: 12px;
+    color: #A0A0A0;
+    padding: 3px 0;
+}
+.ss-chain-k { color: #606060; }
+.ss-log {
+    font-size: 11px;
+    padding: 4px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+.ss-rules {
+    font-family: 'Inter', sans-serif;
+    font-size: 11px;
+    color: #A0A0A0;
+    letter-spacing: 0.03em;
+}
+
+/* ── Status badge pills ── */
+.ss-badge-live {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 2px 8px; border-radius: 99px;
+    background: rgba(16,185,129,0.15);
+    border: 1px solid rgba(16,185,129,0.35);
+    color: #10B981; font-size: 10px; font-weight: 600;
+    text-transform: uppercase; letter-spacing: 0.06em;
+}
+.ss-badge-connecting {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 2px 8px; border-radius: 99px;
+    background: rgba(245,158,11,0.12);
+    border: 1px solid rgba(245,158,11,0.30);
+    color: #F59E0B; font-size: 10px; font-weight: 600;
+    text-transform: uppercase; letter-spacing: 0.06em;
+}
+
+/* ── Keyframe animations ── */
+@keyframes pulse-dot {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(0.85); }
+}
+@keyframes spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+@keyframes fade-in {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* ── Tighten layout ── */
+.block-container { padding-top: 0.8rem !important; }
+[data-testid="stHorizontalBlock"] { gap: 0.6rem !important; }
 </style>
 """
